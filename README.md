@@ -1,23 +1,42 @@
-# ML-LAB
-Machine learning platform
+# ML Lab · Interactive machine learning with Python
 
-## Try ML Lab
+[Open the workspace](https://ml-lab.abhinaskhadanga631.workers.dev/) · [Compare models](https://ml-lab.abhinaskhadanga631.workers.dev/#models) · [Inspect the regression code](dist/client/model-lab.js)
 
-Open the [live study workspace](https://abhinas-ml-lab.crispfrost2048.chatgpt.site) for lessons, Python practice, interactive charts, and the Gemini tutor.
+ML Lab lets learners change an experiment, see the prediction errors and run Python without installing a local environment. It includes 63 topics across ten learning paths, a Python console, interactive charts and a revision queue.
+
+## A one-minute experiment
+
+1. Open **Compare models**. Set noise to zero and the number of neighbors to three. Leave the option to raise the last training target off.
+2. Choose **Straight line**. Inspect the predictions for five held-out points. Linear regression fits the underlying function exactly.
+3. Switch to **Curved trend**. The same five test positions now favor K-nearest neighbors (KNN). Open **Trace one error** to see how a prediction contributes to the score.
+
+| Data pattern | Training mean | Linear regression | KNN (k = 3) |
+| --- | ---: | ---: | ---: |
+| Straight line | 9.87 | **0.00** | 1.33 |
+| Curved trend | 8.58 | 8.61 | **2.18** |
+
+Each cell shows mean absolute error (MAE). Lower values mean smaller errors. On the curve, even the constant baseline slightly outperforms a fitted line. These small synthetic experiments illustrate how model choice depends on the data.
+
+## How it works
+
+- [Model comparison](dist/client/model-lab.js) uses JavaScript to fit three predictors on 15 points. The test inputs stay fixed at 3, 7, 11, 15 and 19.
+- [Python worker](dist/client/python-worker.mjs) runs Python in the browser with Pyodide. The [build script](worker/build.mjs) joins the two SciPy wheel parts, checks their digest against the lockfile and prepares the server bundle.
+- [Worker service](worker/service.mjs) handles hosted features. Keep the Gemini API key in the server environment. The local preview uses guest mode.
 
 ## Run locally
 
-Install Node.js and Python 3. From the repository root, run these commands and open [localhost:8000](http://127.0.0.1:8000).
+From a fresh clone, install Node.js 22 or newer and Python 3. Run these commands from the repository root.
 
-```powershell
+```bash
 node worker/build.mjs
+node check-models.mjs
 python -m http.server 8000 --bind 127.0.0.1 --directory dist/client
 ```
 
-Use `python3` if that is the name of your Python command. The build joins the two bundled SciPy files in `runtime-parts` and verifies the result against the Pyodide lockfile. No package download is needed.
+Open [localhost:8000](http://127.0.0.1:8000). Use `python3` if needed. The model check runs the same calculation as the browser and verifies all six MAE values above.
 
-The local preview opens in guest mode and includes the bundled Python runtime. Account sign-in uses ChatGPT Sites. The Gemini tutor uses the Worker and its server-side `GEMINI_API_KEY` secret.
+## Hosting
 
-## Build for hosting
+Rebuild after changes to `dist/client` or `worker/service.mjs`. A static host can serve `dist/client` for guest practice. Sign-in and the Gemini tutor require the hosted integrations and the server-side `GEMINI_API_KEY` secret. The [original study workspace](https://abhinas-ml-lab.crispfrost2048.chatgpt.site) is another hosted entry point.
 
-Run `node worker/build.mjs` after cloning and whenever you edit `dist/client` or `worker/service.mjs`. This restores the complete Python runtime and regenerates `dist/server/index.js`. A static host can serve `dist/client` for guest practice. The hosted sign-in and Gemini features require the server integration described above.
+The automated check runs the build and the regression examples. It does not deploy the app or require a tutor account.
